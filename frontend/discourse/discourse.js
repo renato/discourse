@@ -20,6 +20,7 @@ import App, { loadAdmin, loadThemesAndPlugins } from "discourse/app";
 
   await loadThemesAndPlugins();
 
+  performance.mark("discourse-modules-ready");
   const app = App.create(config.detail);
   app.start();
 })();
