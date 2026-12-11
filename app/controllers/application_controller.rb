@@ -137,6 +137,19 @@ class ApplicationController < ActionController::Base
     use_crawler_layout? ? "crawler" : "application"
   end
 
+  # Call from a successful HTML action after authorization, redirects, and route preloading.
+  def render_ember_page(template)
+    if current_user && request.get? && !is_api? && !is_user_api? && set_layout == "application"
+      document = DiscoursePluginRegistry.apply_modifier(:member_route_document, nil, self)
+      if document
+        response.set_header("Cache-Control", "private, no-store")
+        return render(body: document, content_type: "text/html", layout: false)
+      end
+    end
+
+    render template
+  end
+
   class RenderEmpty < StandardError
   end
 

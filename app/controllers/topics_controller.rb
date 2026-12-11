@@ -1632,7 +1632,7 @@ class TopicsController < ApplicationController
             store_preloaded("topic_#{@topic_view.topic.id}", MultiJson.dump(topic_view_serializer))
           end
         end
-        render :show
+        render_ember_page :show
       end
 
       format.json { render_json_dump(nested_response || topic_view_serializer) }

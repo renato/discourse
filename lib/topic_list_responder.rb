@@ -17,7 +17,7 @@ module TopicListResponder
           list.preload_key,
           MultiJson.dump(TopicListSerializer.new(list, scope: guardian)),
         )
-        render "list/list"
+        render_ember_page "list/list"
       end
       format.json { render_serialized(list, TopicListSerializer) }
       format.md do
