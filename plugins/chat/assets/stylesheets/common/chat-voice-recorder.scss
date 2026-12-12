@@ -29,9 +29,14 @@
     gap: 0.625rem;
     min-inline-size: 0;
 
-    > .chat-audio-player {
+    > .chat-audio-player,
+    > .chat-audio-upload {
       flex: 1;
       min-inline-size: 0;
+    }
+
+    > .chat-audio-upload {
+      block-size: 2.25rem;
     }
   }
 
@@ -72,6 +77,10 @@
     overflow: hidden;
     stroke: var(--tertiary);
     stroke-width: var(--chat-waveform-bar-width);
+
+    html.rtl & {
+      transform: scaleX(-1);
+    }
 
     path {
       vector-effect: non-scaling-stroke;

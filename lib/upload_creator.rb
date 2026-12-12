@@ -556,14 +556,20 @@ class UploadCreator
       @opts.values_at(:audio_duration_ms, :audio_waveform, :audio_waveform_version)
     return if [duration, waveform, version].all?(&:blank?)
 
+    expected_waveform_length = ((Upload::AUDIO_WAVEFORM_SAMPLES + 2) / 3) * 4
+
     if !duration.to_s.match?(/\A[1-9]\d{0,8}\z/) ||
-         (version.present? && version.to_s != Upload::AUDIO_WAVEFORM_VERSION.to_s)
+         (version.present? && version.to_s != Upload::AUDIO_WAVEFORM_VERSION.to_s) ||
+         (
+           waveform.present? &&
+             (!waveform.is_a?(String) || waveform.bytesize != expected_waveform_length)
+         )
       return @upload.errors.add(:audio_waveform, :invalid)
     end
 
     @upload.audio_duration_ms = duration.to_i
     @upload.audio_waveform_version = Upload::AUDIO_WAVEFORM_VERSION if version.present?
-    @upload.audio_waveform = Base64.strict_decode64(waveform.to_s) if waveform.present?
+    @upload.audio_waveform = Base64.strict_decode64(waveform) if waveform.present?
   rescue ArgumentError
     @upload.errors.add(:audio_waveform, :invalid)
   end

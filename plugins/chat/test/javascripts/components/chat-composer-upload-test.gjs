@@ -1,4 +1,11 @@
-import { clearRender, click, render, waitFor } from "@ember/test-helpers";
+import { tracked } from "@glimmer/tracking";
+import {
+  clearRender,
+  click,
+  render,
+  settled,
+  waitFor,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import { restoreBaseUri, setupURL } from "discourse/lib/get-url";
@@ -326,6 +333,62 @@ module("Component | ChatComposerUpload", function (hooks) {
     assert.dom(".chat-audio-player").doesNotExist();
     assert.dom(".d-icon-file-audio").exists();
     assert.dom(".file-name").hasText("interview.mp3");
+  });
+
+  test("keeps native playback and retry for a recording without a waveform", async function (assert) {
+    let retried = false;
+    const onRetry = () => (retried = true);
+    const state = tracked({
+      isDone: false,
+      isRecording: true,
+      upload: {
+        data: new Blob(["voice"], { type: "audio/webm" }),
+        fileName: "voice-message.weba",
+      },
+    });
+    const meta = { audio_duration_ms: 2000 };
+
+    await render(
+      <template>
+        <ChatComposerUpload
+          @isDone={{state.value.isDone}}
+          @isRecording={{state.value.isRecording}}
+          @meta={{meta}}
+          @onRetry={{unless state.value.isDone onRetry}}
+          @upload={{state.value.upload}}
+        />
+      </template>
+    );
+
+    assert
+      .dom(".chat-audio-player")
+      .doesNotExist(
+        "no empty waveform player is rendered without waveform data"
+      );
+    assert
+      .dom("audio.chat-audio-upload[controls][src^='blob:']")
+      .exists("the failed recording stays locally playable with native audio");
+    assert
+      .dom(".chat-composer-upload__retry")
+      .exists("the retry control remains available");
+
+    await click(".chat-composer-upload__retry");
+    assert.true(retried, "clicking retry invokes the callback");
+
+    state.value = {
+      isDone: true,
+      isRecording: undefined,
+      upload: {
+        original_filename: "voice-message.weba",
+        url: "/uploads/voice-message.weba",
+        audio_duration_ms: 2000,
+      },
+    };
+    await settled();
+
+    assert
+      .dom("audio.chat-audio-upload[controls][src^='blob:']")
+      .exists("the local audio player stays mounted when the upload finishes");
   });
 
   test("removing completed upload", async function (assert) {

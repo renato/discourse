@@ -237,7 +237,17 @@ export default class UppyUpload {
               count: this.allowMultipleFiles ? maxFiles : 1,
             })
           );
-          this.#reset();
+          if (this.inProgressUploads.length) {
+            const activeIds = new Set(
+              this.inProgressUploads.map((upload) => upload.id)
+            );
+            const pendingIds = Object.keys(files).filter(
+              (id) => !activeIds.has(id) && !files[id].progress.uploadStarted
+            );
+            this.uppyWrapper.uppyInstance.removeFiles(pendingIds);
+          } else {
+            this.#reset();
+          }
           return false;
         }
 
@@ -298,6 +308,7 @@ export default class UppyUpload {
             if (!this.inProgressUploads.includes(pending)) {
               return;
             }
+            this.clearBufferedUploadError(file.data);
             this.#removeInProgressUpload(file.id);
             this.appEvents.trigger(
               `upload-mixin:${this.config.id}:upload-success`,
@@ -319,11 +330,12 @@ export default class UppyUpload {
               return;
             }
             this.#removeInProgressUpload(file.id);
-            this.#bufferUploadError(errResponse, file.name);
+            this.#bufferUploadError(errResponse, file.name, file.data);
 
             this.#finishBatch();
           });
       } else {
+        this.clearBufferedUploadError(file.data);
         this.#removeInProgressUpload(file.id);
         const upload = response?.body || {};
         this.appEvents.trigger(
@@ -347,7 +359,12 @@ export default class UppyUpload {
       "upload-error",
       (file, error, response) => {
         this.#removeInProgressUpload(file.id);
-        this.#bufferUploadError(response || error, file.name);
+        // Removing a failed file can abort its XHR before the batch displays the error.
+        const failure =
+          response?.status === 422 && response.responseText
+            ? { status: response.status, responseText: response.responseText }
+            : response || error;
+        this.#bufferUploadError(failure, file.name, file.data);
 
         this.#finishBatch();
       }
@@ -465,7 +482,9 @@ export default class UppyUpload {
 
   @bind
   cancelSingleUpload(data) {
-    if (this.uppyWrapper.uppyInstance.getFile(data.fileId)) {
+    const file = this.uppyWrapper.uppyInstance.getFile(data.fileId);
+    if (file) {
+      this.clearBufferedUploadError(file.data);
       this.uppyWrapper.uppyInstance.removeFile(data.fileId);
       this.appEvents.trigger(
         `upload-mixin:${this.config.id}:upload-cancelled`,
@@ -522,6 +541,16 @@ export default class UppyUpload {
       });
       return [];
     }
+  }
+
+  clearBufferedUploadError(fileData) {
+    if (!fileData) {
+      return;
+    }
+
+    this.#bufferedUploadErrors = this.#bufferedUploadErrors.filter(
+      (entry) => entry.fileData !== fileData
+    );
   }
 
   #triggerInProgressUploadsEvent() {
@@ -633,8 +662,9 @@ export default class UppyUpload {
     });
   }
 
-  #bufferUploadError(data, fileName) {
-    this.#bufferedUploadErrors.push({ data, fileName });
+  #bufferUploadError(data, fileName, fileData) {
+    this.clearBufferedUploadError(fileData);
+    this.#bufferedUploadErrors.push({ data, fileName, fileData });
   }
 
   #finishBatch() {

@@ -782,7 +782,7 @@ describe Chat::Message do
       expect(message.build_excerpt).to eq "cat.gif"
     end
 
-    it "excerpts a voice message as a translated label" do
+    it "excerpts a voice message as an HTML-escaped translated label" do
       SiteSetting.authorized_extensions = "weba"
       upload =
         Fabricate(
@@ -796,6 +796,9 @@ describe Chat::Message do
       message = Fabricate(:chat_message, message: "", uploads: [upload])
 
       expect(message.build_excerpt).to eq(I18n.t("chat.voice_message"))
+
+      TranslationOverride.upsert!(I18n.locale, "chat.voice_message", "Voice & < 1 min")
+      expect(message.build_excerpt).to eq("Voice &amp; &lt; 1 min")
     end
 
     it "excerpts other audio by its filename" do

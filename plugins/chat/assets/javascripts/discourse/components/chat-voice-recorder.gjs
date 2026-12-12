@@ -640,12 +640,20 @@ export default class ChatVoiceRecorder extends Component {
 
             <span class="chat-voice-recorder__status">
               {{#if this.pausedPreview}}
-                <ChatAudioPlayer
-                  @compact={{true}}
-                  @durationMs={{this.duration}}
-                  @src={{this.pausedPreview.src}}
-                  @waveform={{this.pausedPreview.waveform}}
-                />
+                {{#if this.pausedPreview.waveform}}
+                  <ChatAudioPlayer
+                    @compact={{true}}
+                    @durationMs={{this.duration}}
+                    @src={{this.pausedPreview.src}}
+                    @waveform={{this.pausedPreview.waveform}}
+                  />
+                {{else}}
+                  <audio
+                    class="chat-audio-upload"
+                    controls
+                    src={{this.pausedPreview.src}}
+                  ></audio>
+                {{/if}}
               {{else}}
                 <span
                   aria-hidden="true"

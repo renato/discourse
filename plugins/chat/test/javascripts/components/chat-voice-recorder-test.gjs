@@ -554,4 +554,24 @@ module("Component | ChatVoiceRecorder", function (hooks) {
       }
     }
   });
+
+  test("falls back to native audio when pausing without waveform sampling", async function (assert) {
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      value: undefined,
+    });
+
+    await renderRecorder(this);
+    await click(".chat-voice-recorder__start");
+    await click(".chat-voice-recorder__pause");
+
+    assert
+      .dom(".chat-voice-recorder .chat-audio-player")
+      .doesNotExist("no empty waveform player is rendered without samples");
+    assert
+      .dom(
+        ".chat-voice-recorder audio.chat-audio-upload[controls][src^='blob:']"
+      )
+      .exists("the paused recording stays playable with native controls");
+  });
 });

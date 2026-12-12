@@ -40,10 +40,16 @@ export default class ChatComposerUploads extends Component {
     useMultipartUploadsIfAvailable: true,
 
     uppyReady: () => {
-      this.uppyUpload.uppyWrapper.uppyInstance.on("file-removed", (file) => {
+      const uppy = this.uppyUpload.uppyWrapper.uppyInstance;
+      uppy.on("file-removed", (file) => {
         const recording = this.#recordingsByFile.get(file.data);
         if (recording) {
           recording.uploading = false;
+        }
+      });
+      uppy.on("upload-error", (file) => {
+        if (file && this.#recordingsByFile.has(file.data)) {
+          uppy.removeFile(file.id);
         }
       });
       if (this.siteSettings.composer_media_optimization_image_enabled) {
@@ -187,14 +193,9 @@ export default class ChatComposerUploads extends Component {
     });
   }
 
-  // Declines files the uploader would reject as too many, since it then
-  // cancels every upload in the batch.
   @bind
   addFiles(files, opts) {
-    const limit = this.siteSettings.simultaneous_uploads;
-    const queued =
-      this.uppyUpload.uppyWrapper.uppyInstance?.getFiles().length ?? 0;
-    if (limit > 0 && queued + files.length > limit) {
+    if (!this.#canQueueFiles(files.length)) {
       return false;
     }
 
@@ -216,8 +217,8 @@ export default class ChatComposerUploads extends Component {
 
   @action
   async retryRecording(recording) {
-    if (recording.uploading) {
-      return;
+    if (recording.uploading || !this.#canQueueFiles(1)) {
+      return false;
     }
     const draft = this.draft;
     this.#recordingsByFile.set(recording.data, recording);
@@ -240,6 +241,7 @@ export default class ChatComposerUploads extends Component {
   @action
   discardRecording(recording) {
     removeValueFromArray(this.draft.localRecordings, recording);
+    this.uppyUpload.clearBufferedUploadError(recording.data);
     if (recording.uploading && recording.fileId) {
       this.uppyUpload.cancelSingleUpload({ fileId: recording.fileId });
     }
@@ -291,6 +293,13 @@ export default class ChatComposerUploads extends Component {
         this.#previews.delete(upload);
       }
     };
+  }
+
+  #canQueueFiles(count) {
+    const limit = this.siteSettings.simultaneous_uploads;
+    const queued =
+      this.uppyUpload.uppyWrapper.uppyInstance?.getFiles().length ?? 0;
+    return !(limit > 0 && queued + count > limit);
   }
 
   #attachmentKey(upload) {

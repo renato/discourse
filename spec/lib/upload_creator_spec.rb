@@ -1151,18 +1151,20 @@ RSpec.describe UploadCreator do
         expect(reused.reload.audio_waveform).to eq(nil)
       end
 
-      it "rejects a waveform of the wrong size" do
-        upload =
-          described_class.new(
-            file_from_contents("oversized metadata", "voice-message.weba"),
-            "voice-message.weba",
-            audio_duration_ms: 2_000,
-            audio_waveform: "A" * 10_000,
-            audio_waveform_version: Upload::AUDIO_WAVEFORM_VERSION,
-          ).create_for(user.id)
+      it "rejects a waveform of the wrong size or type" do
+        ["A" * 10_000, ["valid"]].each do |waveform|
+          upload =
+            described_class.new(
+              file_from_contents("invalid waveform #{waveform}", "voice-message.weba"),
+              "voice-message.weba",
+              audio_duration_ms: 2_000,
+              audio_waveform: waveform,
+              audio_waveform_version: Upload::AUDIO_WAVEFORM_VERSION,
+            ).create_for(user.id)
 
-        expect(upload).not_to be_persisted
-        expect(upload.errors[:audio_waveform]).to be_present
+          expect(upload).not_to be_persisted
+          expect(upload.errors[:audio_waveform]).to be_present
+        end
       end
 
       it "rejects malformed durations and versions" do

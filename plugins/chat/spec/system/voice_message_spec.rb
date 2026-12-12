@@ -36,6 +36,7 @@ RSpec.describe "Recording a chat voice message" do
   end
 
   it "keeps a failed voice recording playable and retries the original file" do
+    Fabricate(:chat_message, chat_channel: channel, user: current_user)
     start_recording
     pattern = %r{/uploads\.json(?:\?|$)}
     page.driver.with_browser_page do |browser_page|
@@ -52,6 +53,7 @@ RSpec.describe "Recording a chat voice message" do
       find(".chat-voice-recorder__send").click
       expect(page).to have_css(".chat-composer-upload__retry")
       find(".dialog-footer .btn-primary").click
+      find(".chat-composer__input").send_keys(:up)
       within(".chat-composer-upload") do
         find(".chat-audio-player__playback").click
         expect(page).to have_css(".d-icon-pause")
@@ -114,6 +116,24 @@ RSpec.describe "Recording a chat voice message" do
 
     find(".chat-voice-recorder__send").click
     expect(page).to have_css(".chat-message .chat-audio-player")
+  end
+
+  it "keeps sending the recording when a second file exceeds the upload limit" do
+    SiteSetting.simultaneous_uploads = 1
+    start_recording
+    cdp.with_paused_request(%r{/uploads\.json(?:\?|$)}) do |request|
+      find(".chat-voice-recorder__send").click
+      request.wait
+      attach_file(
+        "channel-file-uploader",
+        file_from_fixtures("logo.png", "images").path,
+        make_visible: true,
+      )
+      find(".dialog-footer .btn-primary").click
+    end
+
+    expect(page).to have_css(".chat-message .chat-audio-player")
+    expect(page).to have_no_css(".chat-composer-upload")
   end
 
   it "keeps both attachments in the draft when another upload finishes before the recording" do

@@ -231,6 +231,9 @@ module("Component | ChatAudioPlayer", function (hooks) {
       30,
       "the audio seeks to the selected time"
     );
+    assert
+      .dom(".chat-audio-player__time")
+      .hasText("0:30", "seeking before playback displays the seeked time");
 
     await triggerKeyEvent(seek, "keydown", "ArrowRight");
     assert.strictEqual(audio.currentTime, 35);

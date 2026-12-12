@@ -687,7 +687,7 @@ export default class ChatComposer extends Component {
   }
 
   #editOrReplyToLastMessage(reply) {
-    if (this.hasContent || this.draft.editing) {
+    if (this.hasPendingContent) {
       return false;
     }
 

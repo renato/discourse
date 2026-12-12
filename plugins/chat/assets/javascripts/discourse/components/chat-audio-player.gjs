@@ -197,6 +197,9 @@ export default class ChatAudioPlayer extends Component {
     const currentTime = Number(event.currentTarget.value);
     this.#audioElement.currentTime = currentTime;
     this.currentTime = currentTime;
+    if (currentTime > 0) {
+      this.hasStartedPlayback = true;
+    }
   }
 
   @action
