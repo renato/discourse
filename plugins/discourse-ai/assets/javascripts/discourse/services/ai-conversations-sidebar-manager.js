@@ -490,6 +490,9 @@ export default class AiConversationsSidebarManager extends Service {
 
   _conversationLink(topic) {
     const isStarred = !!topic.ai_conversation_starred;
+    const hoverTitle = i18n(
+      "discourse_ai.ai_bot.conversations.open_conversation_menu"
+    );
 
     return {
       key: topic.id,
@@ -505,14 +508,14 @@ export default class AiConversationsSidebarManager extends Service {
       suffixType: null,
       suffixValue: null,
       suffixCSSClass: null,
-      hoverType: "icon",
+      hoverType: "menu",
       hoverValue: "ellipsis-vertical",
-      hoverTitle: i18n(
-        "discourse_ai.ai_bot.conversations.open_conversation_menu"
-      ),
+      hoverTitle,
       hoverAction: (event, onClose) =>
         showSidebarLinkMenu(this.menu, event, {
           identifier: "ai-conversation-menu",
+          ariaLabel: hoverTitle,
+          modalForMobile: true,
           component: AiConversationSidebarContextMenu,
           placement: "right",
           data: { topic, manager: this },

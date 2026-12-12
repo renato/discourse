@@ -134,7 +134,7 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
 
   test("right-click follows the current hover action on a sidebar link", async function (assert) {
     setTouch(this.owner, false);
-    const icon = tracked("ellipsis-vertical");
+    const type = tracked("menu");
     const openMenu = (_event, onClose) => {
       assert.step("menu");
       onClose();
@@ -143,8 +143,8 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
       <template>
         <SectionLink
           @hoverAction={{openMenu}}
-          @hoverType="icon"
-          @hoverValue={{icon.value}}
+          @hoverType={{type.value}}
+          @hoverValue="gear"
           @linkName="test"
           @route="discovery.latest"
         />
@@ -156,11 +156,14 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
         new MouseEvent("contextmenu", { bubbles: true, cancelable: true })
       );
 
-    assert.false(rightClick(), "the ellipsis menu replaces the native menu");
-    icon.value = "pencil";
+    assert
+      .dom(".sidebar-section-hover-button .d-icon-gear")
+      .exists("the menu uses its configured icon");
+    assert.false(rightClick(), "the menu replaces the native menu");
+    type.value = "icon";
     await rerender();
     assert.true(rightClick(), "a different hover action keeps the native menu");
-    assert.verifySteps(["menu"], "only the ellipsis action ran");
+    assert.verifySteps(["menu"], "only the menu action ran");
   });
 
   test("a hover callback controls the click event", async function (assert) {
@@ -180,11 +183,12 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
         <SectionLink
           @hoverAction={{hoverAction}}
           @hoverType="icon"
-          @hoverValue="pencil"
+          @hoverValue="ellipsis-vertical"
           @href="/latest"
         />
       </template>
     );
+    await triggerEvent(".sidebar-section-link", "contextmenu");
     await click(".sidebar-section-hover-button");
   });
 
@@ -217,9 +221,8 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
       <template>
         <SectionLink
           @hoverAction={{openMenu}}
-          @hoverType="icon"
-          @hoverValue="ellipsis-vertical"
-          @longPressOpensMenu={{true}}
+          @hoverType="menu"
+          @hoverValue="gear"
           @route="discovery.latest"
         />
       </template>
@@ -279,7 +282,7 @@ module("Integration | Component | Sidebar | SectionLink", function (hooks) {
     const template = <template>
       <SectionLink
         @hoverAction={{openMenu}}
-        @hoverType="icon"
+        @hoverType="menu"
         @hoverValue="ellipsis-vertical"
         @linkName="test"
         @route="discovery.latest"

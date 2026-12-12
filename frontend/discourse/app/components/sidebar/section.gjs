@@ -411,10 +411,7 @@ export default class SidebarSection extends Component {
                   class="sidebar-section-header-button btn-icon btn-flat"
                   data-sidebar-action-id={{headerAction.id}}
                   data-sidebar-context-menu={{if
-                    (eq
-                      (or headerAction.icon @headerActionsIcon)
-                      "ellipsis-vertical"
-                    )
+                    (eq headerAction.type "menu")
                     "true"
                   }}
                   disabled={{headerAction.disabled}}

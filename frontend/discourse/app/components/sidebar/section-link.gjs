@@ -154,21 +154,20 @@ export default class SectionLink extends Component {
     }
   }
 
+  get hasHoverIcon() {
+    return this.args.hoverType === "icon" || this.args.hoverType === "menu";
+  }
+
   get hasContextMenu() {
     return (
-      this.args.hoverType === "icon" &&
-      this.args.hoverValue === "ellipsis-vertical" &&
+      this.args.hoverType === "menu" &&
+      !!this.args.hoverValue &&
       !!this.args.hoverAction
     );
   }
 
   get handlesLongPress() {
-    return Boolean(
-      this.args.longPressOpensMenu &&
-      this.args.hoverValue &&
-      this.args.hoverAction &&
-      this.capabilities.touch
-    );
+    return this.hasContextMenu && this.capabilities.touch;
   }
 
   get shouldRenderHoverAction() {
@@ -354,7 +353,7 @@ export default class SectionLink extends Component {
                   type="button"
                   {{on "click" this.runHoverAction}}
                 >
-                  {{#if (eq @hoverType "icon")}}
+                  {{#if this.hasHoverIcon}}
                     {{dIcon @hoverValue class="hover-icon"}}
                   {{/if}}
                 </button>
@@ -418,7 +417,7 @@ export default class SectionLink extends Component {
                   type="button"
                   {{on "click" this.runHoverAction}}
                 >
-                  {{#if (eq @hoverType "icon")}}
+                  {{#if this.hasHoverIcon}}
                     {{dIcon @hoverValue class="hover-icon"}}
                   {{/if}}
                 </button>

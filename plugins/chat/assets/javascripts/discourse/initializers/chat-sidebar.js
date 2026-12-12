@@ -48,8 +48,7 @@ function createChannelLink(BaseCustomSidebarSectionLink, options = {}) {
   return class extends BaseCustomSidebarSectionLink {
     route = "chat.channel";
     suffixType = "icon";
-    longPressOpensMenu = true;
-    hoverType = "icon";
+    hoverType = "menu";
 
     constructor({
       channel,
@@ -284,6 +283,7 @@ function channelListActions(section, menuService, preferences, links) {
 function channelListOptionsAction(section, menuService) {
   return {
     id: "channelListOptions",
+    type: "menu",
     title: i18n("chat.channel_list.options.title"),
     action: (event) => {
       event.stopPropagation();
@@ -633,8 +633,7 @@ export default {
         api.addSidebarSection(
           (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
             const SidebarChatChannelsSectionLink = class extends BaseCustomSidebarSectionLink {
-              longPressOpensMenu = true;
-              hoverType = "icon";
+              hoverType = "menu";
               hoverTitle = i18n("chat.open_channel_menu");
 
               constructor({
@@ -864,8 +863,7 @@ export default {
             const SidebarChatDirectMessagesSectionLink = class extends BaseCustomSidebarSectionLink {
               route = "chat.channel";
               suffixType = "icon";
-              longPressOpensMenu = true;
-              hoverType = "icon";
+              hoverType = "menu";
               hoverTitle = i18n("chat.open_channel_menu");
 
               constructor({

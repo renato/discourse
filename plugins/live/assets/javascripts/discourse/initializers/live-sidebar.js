@@ -94,7 +94,7 @@ export default {
             }
 
             get hoverType() {
-              return "icon";
+              return "menu";
             }
 
             get hoverValue() {
@@ -116,6 +116,8 @@ export default {
               return (event, onMenuClose) => {
                 showSidebarLinkMenu(this.menuService, event, {
                   identifier: "live-room-menu",
+                  ariaLabel: this.hoverTitle,
+                  modalForMobile: true,
                   component: LiveRoomSidebarContextMenu,
                   placement: "right",
                   data: { room: this.room },
@@ -295,7 +297,7 @@ export default {
             }
 
             get hoverType() {
-              return this.#showMenu ? "icon" : null;
+              return this.#showMenu ? "menu" : null;
             }
 
             get hoverValue() {
@@ -314,6 +316,8 @@ export default {
               return (event, onMenuClose) => {
                 showSidebarLinkMenu(this.menuService, event, {
                   identifier: "live-participant-menu",
+                  ariaLabel: this.hoverTitle,
+                  modalForMobile: true,
                   component: LiveParticipantSidebarContextMenu,
                   placement: "right",
                   data: {
