@@ -903,6 +903,59 @@ module("Integration | Component | code-editor", function (hooks) {
     assert.dom(".cm-lintRange-warning").hasText("nope");
   });
 
+  test("drops JSON errors even when the remaining linter never finishes", async function (assert) {
+    const language = tracked("json");
+    const pending = Promise.withResolvers();
+    const extensions = () => linter(() => pending.promise);
+    await render(
+      <template>
+        <CodeEditor
+          @extensions={{extensions}}
+          @language={{language.value}}
+          @value="nope"
+        />
+      </template>
+    );
+    await waitFor(".cm-lintRange-error");
+    language.value = "text";
+    await settled();
+    assert.dom(".cm-lintRange-error").doesNotExist();
+    assert.dom(".cm-lint-marker").doesNotExist();
+    pending.resolve([]);
+  });
+
+  test("a late lint batch cannot replace a newer result for the same document", async function (assert) {
+    const pending = Promise.withResolvers();
+    let refreshed = false;
+    const extensions = () => [
+      linter(
+        () =>
+          refreshed
+            ? [{ from: 0, to: 4, severity: "warning", message: "Duplicate" }]
+            : [],
+        {
+          needsRefresh: (update) => update.selectionSet,
+        }
+      ),
+      linter(() => (refreshed ? [] : pending.promise)),
+    ];
+    await render(
+      <template>
+        <CodeEditor @extensions={{extensions}} @value="name" />
+      </template>
+    );
+    await waitFor(".cm-editor");
+    const view = codeEditorView();
+    forceLinting(view);
+    refreshed = true;
+    view.dispatch({ selection: { anchor: 1 } });
+    forceLinting(view);
+    await waitFor(".cm-lintRange-warning");
+    pending.resolve([]);
+    await settled();
+    assert.dom(".cm-lintRange-warning").hasText("name");
+  });
+
   test("keeps extension diagnostics when switching languages", async function (assert) {
     const language = tracked("javascript");
     const extensions = () =>

@@ -1,64 +1,90 @@
 diff --git a/dist/index.js b/dist/index.js
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -144,4 +144,7 @@
+@@ -144,4 +144,9 @@
  const togglePanel = /*@__PURE__*/StateEffect.define();
  const movePanelSelection = /*@__PURE__*/StateEffect.define();
-+function removedLastSource(tr) {
-+    return tr.reconfigured && tr.startState.facet(lintConfig).sources.length && !tr.state.facet(lintConfig).sources.length;
++function removedSource(tr) {
++    if (!tr.reconfigured) return false;
++    let current = tr.state.facet(lintConfig).sources;
++    return tr.startState.facet(lintConfig).sources.some(source => !current.includes(source));
 +}
  const lintState = /*@__PURE__*/StateField.define({
      create() {
-@@ -149,4 +152,6 @@
+@@ -149,4 +154,6 @@
      },
      update(value, tr) {
-+        if (removedLastSource(tr))
++        if (removedSource(tr))
 +            value = LintState.init([], tr.state.facet(lintConfig).autoPanel ? null : value.panel, tr.state);
          if (tr.docChanged && value.diagnostics.size) {
              let mapped = value.diagnostics.map(tr.changes), selected = null, panel = value.panel;
-@@ -316,5 +321,5 @@
+@@ -313,8 +320,9 @@
+         else {
+             this.set = false;
+-            let { state } = this.view, { sources } = state.facet(lintConfig);
++            let { state } = this.view, config = state.facet(lintConfig), { sources } = config;
++            let batch = this.currentBatch = {};
              if (sources.length)
                  batchResults(sources.map(s => Promise.resolve(s(this.view))), annotations => {
 -                    if (this.view.state.doc == state.doc)
-+                    if (this.view.state.doc == state.doc && this.view.state.facet(lintConfig) == state.facet(lintConfig))
++                    if (batch == this.currentBatch && this.view.state.doc == state.doc && this.view.state.facet(lintConfig) == config)
                          this.view.dispatch(setDiagnostics(this.view.state, annotations.reduce((a, b) => a.concat(b))));
                  }, error => { logException(this.view.state, error); });
-@@ -851,5 +856,5 @@
+@@ -339,4 +347,5 @@
+     }
+     destroy() {
++        this.currentBatch = null;
+         clearTimeout(this.timeout);
+     }
+@@ -851,5 +860,5 @@
      },
      update(markers, tr) {
 -        markers = markers.map(tr.changes);
-+        markers = removedLastSource(tr) ? markersForDiagnostics(tr.state.doc, []) : markers.map(tr.changes);
++        markers = removedSource(tr) ? markersForDiagnostics(tr.state.doc, []) : markers.map(tr.changes);
          let diagnosticFilter = tr.state.facet(lintGutterConfig).markerFilter;
          for (let effect of tr.effects) {
 diff --git a/dist/index.cjs b/dist/index.cjs
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -146,4 +146,7 @@
+@@ -146,4 +146,9 @@
  const togglePanel = state.StateEffect.define();
  const movePanelSelection = state.StateEffect.define();
-+function removedLastSource(tr) {
-+    return tr.reconfigured && tr.startState.facet(lintConfig).sources.length && !tr.state.facet(lintConfig).sources.length;
++function removedSource(tr) {
++    if (!tr.reconfigured) return false;
++    let current = tr.state.facet(lintConfig).sources;
++    return tr.startState.facet(lintConfig).sources.some(source => !current.includes(source));
 +}
  const lintState = state.StateField.define({
      create() {
-@@ -151,4 +154,6 @@
+@@ -151,4 +156,6 @@
      },
      update(value, tr) {
-+        if (removedLastSource(tr))
++        if (removedSource(tr))
 +            value = LintState.init([], tr.state.facet(lintConfig).autoPanel ? null : value.panel, tr.state);
          if (tr.docChanged && value.diagnostics.size) {
              let mapped = value.diagnostics.map(tr.changes), selected = null, panel = value.panel;
-@@ -318,5 +323,5 @@
+@@ -315,8 +322,9 @@
+         else {
+             this.set = false;
+-            let { state } = this.view, { sources } = state.facet(lintConfig);
++            let { state } = this.view, config = state.facet(lintConfig), { sources } = config;
++            let batch = this.currentBatch = {};
              if (sources.length)
                  batchResults(sources.map(s => Promise.resolve(s(this.view))), annotations => {
 -                    if (this.view.state.doc == state.doc)
-+                    if (this.view.state.doc == state.doc && this.view.state.facet(lintConfig) == state.facet(lintConfig))
++                    if (batch == this.currentBatch && this.view.state.doc == state.doc && this.view.state.facet(lintConfig) == config)
                          this.view.dispatch(setDiagnostics(this.view.state, annotations.reduce((a, b) => a.concat(b))));
                  }, error => { view.logException(this.view.state, error); });
-@@ -853,5 +858,5 @@
+@@ -341,4 +349,5 @@
+     }
+     destroy() {
++        this.currentBatch = null;
+         clearTimeout(this.timeout);
+     }
+@@ -853,5 +862,5 @@
      },
      update(markers, tr) {
 -        markers = markers.map(tr.changes);
-+        markers = removedLastSource(tr) ? markersForDiagnostics(tr.state.doc, []) : markers.map(tr.changes);
++        markers = removedSource(tr) ? markersForDiagnostics(tr.state.doc, []) : markers.map(tr.changes);
          let diagnosticFilter = tr.state.facet(lintGutterConfig).markerFilter;
          for (let effect of tr.effects) {
