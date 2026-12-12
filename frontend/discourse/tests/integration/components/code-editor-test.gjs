@@ -16,7 +16,8 @@ import {
   startCompletion,
 } from "@codemirror/autocomplete";
 import { undo } from "@codemirror/commands";
-import { forEachDiagnostic } from "@codemirror/lint";
+import { language as activeLanguage } from "@codemirror/language";
+import { forceLinting, forEachDiagnostic, linter } from "@codemirror/lint";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { module, test } from "qunit";
@@ -835,6 +836,47 @@ module("Integration | Component | code-editor", function (hooks) {
     await waitUntil(() => !document.querySelector(".cm-lintRange"));
 
     assert.dom(".cm-lintRange").doesNotExist();
+  });
+
+  test("keeps a caller warning on the same text after inserting a line", async function (assert) {
+    const warnings = [{ line: 2, message: "Check this" }];
+    const value = "ok\nbad\ngood";
+    await render(
+      <template>
+        <CodeEditor @lineWarnings={{warnings}} @value={{value}} />
+      </template>
+    );
+    await waitFor(".cm-lintRange-warning");
+    const view = codeEditorView();
+    view.dispatch({ changes: { from: 0, insert: "first\n" } });
+    forceLinting(view);
+    await settled();
+    assert.dom(".cm-lintRange-warning").hasText("bad");
+  });
+
+  test("keeps extension diagnostics when switching languages", async function (assert) {
+    const language = tracked("javascript");
+    const extensions = () =>
+      linter(() => [
+        { from: 0, to: 3, message: "Check this", severity: "warning" },
+      ]);
+    await render(
+      <template>
+        <CodeEditor
+          @extensions={{extensions}}
+          @language={{language.value}}
+          @value="let a"
+        />
+      </template>
+    );
+    await waitFor(".cm-lintRange-warning");
+    const view = codeEditorView();
+    await waitUntil(
+      () => view.state.facet(activeLanguage)?.name === "javascript"
+    );
+    language.value = "css";
+    await waitUntil(() => view.state.facet(activeLanguage)?.name === "css");
+    assert.dom(".cm-lintRange-warning").hasText("let");
   });
 
   test("keeps line warnings when the value is swapped", async function (assert) {

@@ -26,6 +26,7 @@ import {
   indentOnInput,
 } from "@codemirror/language";
 import {
+  type Diagnostic,
   diagnosticCount,
   forceLinting,
   linter,
@@ -38,7 +39,12 @@ import {
   search,
   searchKeymap,
 } from "@codemirror/search";
-import { Compartment, EditorState, type Extension } from "@codemirror/state";
+import {
+  Compartment,
+  EditorState,
+  type Extension,
+  StateField,
+} from "@codemirror/state";
 import {
   crosshairCursor,
   drawSelection,
@@ -470,22 +476,43 @@ export default class CodemirrorEditor extends Component<CodemirrorEditorSignatur
       return;
     }
 
-    const warnings = this.args.lineWarnings ?? [];
-    const key = JSON.stringify(warnings);
+    const doc = this.view.state.doc;
+    const diagnostics: Diagnostic[] = (this.args.lineWarnings ?? [])
+      .filter(({ line }) => line >= 1 && line <= doc.lines)
+      .map(({ line, message }) => {
+        const { from, to } = doc.line(line);
+        return { from, to, severity: "warning", message };
+      });
+    const key = JSON.stringify(diagnostics);
     if (key === this.#lastWarningsKey) {
       return;
     }
     this.#lastWarningsKey = key;
 
-    const source = linter(({ state: { doc } }) =>
-      warnings
-        .filter(({ line }) => line >= 1 && line <= doc.lines)
-        .map(({ line, message }) => {
-          const { from, to } = doc.line(line);
-          return { from, to, severity: "warning", message };
-        })
-    );
-    this.view.dispatch({ effects: this.#warnings.reconfigure(source) });
+    // Keep the warnings anchored to their original text between caller updates.
+    const ranges = StateField.define<Diagnostic[]>({
+      create: () => diagnostics,
+      update(current, { changes }) {
+        if (changes.empty) {
+          return current;
+        }
+        const mapped: Diagnostic[] = [];
+        for (const warning of current) {
+          const from = changes.mapPos(warning.from, 1);
+          const to = changes.mapPos(warning.to, -1);
+          if (from < to || (from === to && warning.from === warning.to)) {
+            mapped.push({ ...warning, from, to });
+          }
+        }
+        return mapped;
+      },
+    });
+    this.view.dispatch({
+      effects: this.#warnings.reconfigure([
+        ranges,
+        linter(({ state }) => state.field(ranges)),
+      ]),
+    });
     forceLinting(this.view);
   }
 
@@ -517,7 +544,12 @@ export default class CodemirrorEditor extends Component<CodemirrorEditorSignatur
     this.view.dispatch({ effects: this.#history.reconfigure(history()) });
     this.#lastValue = value;
 
-    forceLinting(this.view);
+    if (this.args.lineWarnings?.length || this.#lastWarningsKey !== "[]") {
+      this.#lastWarningsKey = "";
+      this.updateWarnings();
+    } else {
+      forceLinting(this.view);
+    }
     this.#suppressChange = false;
   }
 
@@ -533,11 +565,12 @@ export default class CodemirrorEditor extends Component<CodemirrorEditorSignatur
   }
 
   #replaceLanguage(view: EditorView, extension: Extension) {
+    const hadDiagnostics = diagnosticCount(view.state) > 0;
+    view.dispatch({ effects: this.#language.reconfigure(extension) });
     // The gutter keeps its markers when the last lint source is removed.
-    if (!this.args.lineWarnings?.length && diagnosticCount(view.state)) {
+    if (hadDiagnostics && !diagnosticCount(view.state)) {
       view.dispatch({ effects: setDiagnosticsEffect.of([]) });
     }
-    view.dispatch({ effects: this.#language.reconfigure(extension) });
     forceLinting(view);
   }
 
