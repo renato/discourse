@@ -91,7 +91,7 @@ module Jobs
             participant
           end
         record.publish_status_changed!(acting_user: @current_user) if record.saved_change_to_status?
-      rescue DiscourseEvents::Events::OccurrenceResponse::AtCapacity
+      rescue DiscourseEvents::Events::Invitee::EventFullError
         save_log "Skipping '#{invitee["identifier"]}' due to max attendees reached"
         @failed += 1
       end

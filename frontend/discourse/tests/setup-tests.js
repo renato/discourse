@@ -180,6 +180,22 @@ function reportMemoryUsageAfterTests() {
   });
 }
 
+/**
+ * Sends the reporter how many tests this page will run, as soon as the run
+ * starts. `runStart` counts only the tests that pass the active filters,
+ * unlike the `totalTests` that `QUnit.begin` receives.
+ */
+function reportTestTotal() {
+  QUnit.on("runStart", ({ testCounts }) => {
+    window.Testem.useCustomAdapter(function (socket) {
+      socket.emit("test-metadata", "test-total", {
+        page: window.location.href,
+        total: testCounts.total,
+      });
+    });
+  });
+}
+
 function writeSummaryLine(message) {
   // eslint-disable-next-line no-console
   console.log(`\n${message}\n`);
@@ -431,6 +447,11 @@ export default async function setupTests(config) {
   if (getUrlParameter("report_memory") === "1") {
     reportMemoryUsageAfterTests();
   }
+  // With load balancing, test modules load one at a time after the run
+  // starts, so no page knows its total up front.
+  if (window.Testem && !getUrlParameter("loadBalance")) {
+    reportTestTotal();
+  }
   patchFailedAssertion();
 
   setLoadedFaker(FakerModule);
@@ -440,8 +461,14 @@ export default async function setupTests(config) {
   const isPreinstalledPluginTest = !!document.querySelector(
     `link[rel=modulepreload][data-plugin-name="${CSS.escape(target)}"][data-preinstalled="true"]`
   );
+  const isPreinstalledThemeTest = !!document.querySelector(
+    `link[rel=modulepreload][data-theme-id][data-preinstalled="true"]`
+  );
 
-  if (config.RAISE_ON_DEPRECATION ?? (isCoreTest || isPreinstalledPluginTest)) {
+  if (
+    config.RAISE_ON_DEPRECATION ??
+    (isCoreTest || isPreinstalledPluginTest || isPreinstalledThemeTest)
+  ) {
     configureRaiseOnDeprecation();
     deprecationCounter.failTestsThatCountDeprecations(QUnit);
   }

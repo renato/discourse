@@ -6,9 +6,6 @@ module DiscourseEvents
       self.table_name = "discourse_event_occurrence_responses"
       belongs_to :invitee
 
-      class AtCapacity < Discourse::InvalidParameters
-      end
-
       def self.attendance(event, *starts)
         dates =
           starts.map { |date| sanitize_sql_array(["(CAST(? AS timestamp))", date.utc]) }.join(", ")
@@ -38,7 +35,7 @@ module DiscourseEvents
         limit = event.effective_max_attendees
         others = event.invitees.except(:includes).where.not(user_id:)
         regulars = others.where(recurring: true).count
-        raise AtCapacity.new(:max_attendees) if regulars >= limit
+        raise Invitee::EventFullError if regulars >= limit
 
         # Only dates with explicit responses can differ from the standing reservations.
         full_dates =
@@ -69,7 +66,7 @@ module DiscourseEvents
             limit: (last.to_date - first.to_date).to_i + 2,
           )
         if dates.any? { |date| reserved_starts.include?(date[:starts_at]) }
-          raise AtCapacity.new(:max_attendees)
+          raise Invitee::EventFullError
         end
       end
 
@@ -102,7 +99,7 @@ module DiscourseEvents
             if new_status == Invitee.statuses[:going] && effective != new_status &&
                  attendance(event, starts_at).where("effective.status = ?", new_status).count >=
                    event.effective_max_attendees
-              raise AtCapacity.new(:max_attendees)
+              raise Invitee::EventFullError
             end
 
             if status

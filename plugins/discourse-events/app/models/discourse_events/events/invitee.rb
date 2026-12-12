@@ -3,6 +3,9 @@
 module DiscourseEvents
   module Events
     class Invitee < ActiveRecord::Base
+      class EventFullError < StandardError
+      end
+
       self.table_name = "discourse_post_event_invitees"
 
       belongs_to :event, foreign_key: :post_id
@@ -46,7 +49,7 @@ module DiscourseEvents
         event = Event.find(post_id)
 
         invitee =
-          event.with_lock do
+          event.with_lock(requires_new: true) do
             event.ensure_current_occurrence!(current_occurrence_key)
             existing = find_by(post_id:, user_id:)
             return existing if existing&.status && !recurring
@@ -68,6 +71,7 @@ module DiscourseEvents
         current_occurrence_key: nil
       )
         status = status&.to_sym
+        event = self.event
 
         event.with_lock do
           event.ensure_current_occurrence!(current_occurrence_key)
@@ -82,9 +86,7 @@ module DiscourseEvents
       def persist_attendance!(status, recurring:)
         recurring = recurring && status == :going
         OccurrenceResponse.ensure_series_capacity!(event, user_id) if recurring && !recurring?
-        if status == :going && !going? && event.at_capacity?
-          raise OccurrenceResponse::AtCapacity.new(:max_attendees)
-        end
+        raise EventFullError if status == :going && !going? && event.at_capacity?
 
         existing = persisted?
         update!(status: self.class.statuses[status], recurring:)

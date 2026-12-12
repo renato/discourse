@@ -20,7 +20,7 @@ module DiscourseEvents
         occurrence_key: params[:occurrence_key].presence,
       )
       render_occurrences(params[:window_starts_at], params[:window_occurrence_key].presence)
-    rescue Events::OccurrenceResponse::AtCapacity
+    rescue Events::Invitee::EventFullError
       render_json_error(
         I18n.t("discourse_post_event.errors.models.event.max_attendees_reached"),
         422,
