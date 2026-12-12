@@ -66,6 +66,8 @@ export const VALUE_TRANSFORMERS = Object.freeze([
   "category-visibility-private-locked",
   "code-login-auto-create-account",
   "code-login-user-field-values",
+  "command-center-allow-in-editable",
+  "command-center-entity-actions",
   "composer-actions-content",
   "composer-editing-post",
   "composer-editor-quoted-post-avatar-template",
@@ -180,6 +182,7 @@ export const VALUE_TRANSFORMERS = Object.freeze([
   "user-menu-notification-item-acting-user-avatar",
   "user-notes-modal-subtitle",
   "user-path",
+  "user-profile-stats",
   "welcome-banner-display-for-route",
   "welcome-banner-location",
 ]);

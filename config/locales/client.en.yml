@@ -120,6 +120,9 @@ en:
         access_permission_remove: "Remove"
         access_permission_remove_description: "Remove permission for this grantee"
         add_group: "Add user or group"
+        grantee_added: "Added %{name} as %{permission}"
+        grantee_removed: "Removed %{name}"
+        grantee_permission_changed: "%{name} is now %{permission}"
         mandatory_acl_tooltip: "This permission is mandatory for %{name} and cannot be removed"
         mandatory: "Mandatory"
         disallowed: "Disallowed"
@@ -361,7 +364,7 @@ en:
       pt:
         name: Portuguese
       pt_BR:
-        name: Portuguese
+        name: Brazilian Portuguese
       ro:
         name: Romanian
       ru:
@@ -556,6 +559,7 @@ en:
       toggle_safe_mode: "Toggle safe mode"
       toggle_verbose_localization: "Toggle verbose localization"
       open_styleguide: "Open styleguide"
+      become_admin: "Become Admin"
       disable_dev_tools: "Disable dev tools"
       toggle_upcoming_changes_debug: "Toggle upcoming changes debug"
 
@@ -1826,6 +1830,46 @@ en:
         rate_limit_error: "Account archives can be downloaded once per day, please try again tomorrow."
       new_private_message: "New Message"
       private_message: "Message"
+      profile_badges:
+        favorite: "Favorite"
+        earned_on: "Earned %{date}"
+        earned_times:
+          one: "Earned %{number} time (last in %{date})"
+          other: "Earned %{number} times (last in %{date})"
+        times: "%{number}×"
+        more_badges_count: "+%{number}"
+        more_badges_label:
+          one: "more badge"
+          other: "more badges"
+      profile_page:
+        visits: "Visits"
+        visits_per_week:
+          one: "%{formatted_number} day a week"
+          other: "%{formatted_number} days a week"
+        visits_per_month:
+          one: "%{formatted_number} day a month"
+          other: "%{formatted_number} days a month"
+        visits_less_than_monthly: "Less than 1 day a month"
+        visit_days:
+          one: "%{formatted_number} day"
+          other: "%{formatted_number} days"
+        topics_started: "Topics started"
+        replies: "Replies"
+        replies_per_visit: "About %{formatted_number} every visit"
+        visits_per_reply: "About 1 every %{formatted_number} visits"
+        likes_per_post: "Likes per post"
+        likes_total:
+          one: "%{formatted_number} like total"
+          other: "%{formatted_number} likes total"
+        more_groups: "+%{count} more"
+        trust_level: "Trust level"
+        trust_level_of: "Trust level %{level} of %{max}"
+        featured_topic_replies:
+          one: "%{formatted_number} reply"
+          other: "%{formatted_number} replies"
+        featured_topic_likes:
+          one: "%{formatted_number} like"
+          other: "%{formatted_number} likes"
       private_message_user: "Message %{username}"
       private_messages: "Messages"
       filter_posts_in_topic:
@@ -1847,7 +1891,7 @@ en:
 
       user_notifications:
         filters:
-          filter_by: "Filter By"
+          filter_by: "Filter by"
           all: "All"
           read: "Read"
           unread: "Unread"
@@ -6149,6 +6193,7 @@ en:
         show_incoming_updated_topics: "Show updated topics"
         search: "Search"
         filter_sidebar: "Filter sidebar"
+        command_center: "Open command center"
         help: "Open keyboard help"
         toggle_bulk_select: "Toggle bulk select"
         dismiss: "Dismiss selected topics"
@@ -6889,6 +6934,96 @@ en:
     language_switcher:
       title: "Change site language"
 
+    command_center:
+      modal_title: "Command center"
+      placeholder: "Type a command or search..."
+      placeholder_admin: "Search admin pages, reports, and settings..."
+      placeholder_submenu: "Filter %{title}..."
+      clear_input: "Clear search"
+      clear_scope: "Remove scope"
+      back_to_parent: "Back"
+      no_results: "No matching results for \"%{query}\""
+      no_items: "Start typing to search or run a command"
+      results_count:
+        one: "%{count} result available"
+        other: "%{count} results available"
+      search_all: "Search all for \"%{query}\""
+      copied_link: "Topic link copied to clipboard"
+      groups:
+        recent: "Recent"
+        contextual: "Current page"
+        actions: "Commands"
+        navigation: "Navigation"
+        user: "Account"
+        categories: "Categories"
+        tags: "Tags"
+        users: "Users"
+        groups: "Groups"
+        topics: "Topics"
+        admin: "Admin"
+        reports: "Reports"
+        admin_settings: "Site settings"
+        search: "Search"
+      scopes:
+        admin: "Admin"
+      actions:
+        create_topic: "New topic"
+        new_topic_in_category: "New topic in %{category}"
+        edit_category: "Edit category"
+        new_message: "New personal message"
+        go_to_profile: "Go to profile"
+        message_user: "Message @%{username}"
+        manage_user: "Manage user in admin"
+        go_to_group: "Go to group"
+        message_group: "Message %{group}"
+        manage_group: "Manage group"
+        toggle_sidebar: "Toggle navigation menu"
+        toggle_bulk_select: "Toggle bulk select"
+        keyboard_shortcuts: "Keyboard shortcuts"
+        color_mode: "Color mode"
+        color_mode_light: "Switch to light mode"
+        color_mode_dark: "Switch to dark mode"
+        color_mode_auto: "Switch to automatic color mode"
+        log_out: "Log out"
+        reply_to_topic: "Reply to topic"
+        bookmark_topic: "Bookmark topic"
+        edit_topic_bookmark: "Edit topic bookmark"
+        copy_topic_link: "Copy topic link"
+        share_topic: "Share topic"
+        jump_to_first_post: "Jump to first post"
+        jump_to_last_post: "Jump to last post"
+        jump_to_unread_post: "Jump to unread post"
+        topic_notifications: "Change topic notification level"
+        tracking_watching: "Watching"
+        tracking_tracking: "Tracking"
+        tracking_regular: "Regular"
+        tracking_muted: "Muted"
+        search_this_topic: "Search in this topic"
+        open_topic_admin_menu: "Open topic admin menu"
+        pin_topic: "Pin topic"
+        unpin_topic: "Unpin topic"
+        close_topic: "Close topic"
+        open_topic: "Open topic"
+        archive_topic: "Archive topic"
+        unarchive_topic: "Unarchive topic"
+        make_unlisted: "Make topic unlisted"
+        make_listed: "Make topic listed"
+      subtitles:
+        discovery: "Discovery"
+        category: "Category"
+        tag: "Tag"
+        user: "User"
+        group: "Group"
+        topic: "Topic"
+        command: "Command"
+        admin_page: "Admin"
+        admin_setting: "Site setting"
+        admin_theme: "Theme"
+        admin_component: "Theme component"
+        admin_report: "Report"
+        admin_upcoming_change: "Upcoming change"
+        active: "Active"
+
   # This section is exported to the javascript for i18n in the admin section
   admin_js:
     # This is a text input placeholder, keep the translation short
@@ -7538,9 +7673,6 @@ en:
         trust_levels:
           title: "Trust levels"
           header_description: "Trust level settings allow you to fine-tune the requirements and notifications for your community’s progression system, which automatically promotes users to higher trust levels as they demonstrate consistent, positive engagement with your forum"
-        user_api:
-          title: "User API"
-          header_description: "Configure which user groups can access the API, as well as which scopes are allowed"
         group_permissions:
           title: "Group permissions"
           header_description: "All group-based app permissions are managed here, which control access to various features within Discourse"
@@ -9866,6 +9998,9 @@ en:
           delete: "Delete"
           toggle_preview: "Toggle Preview"
         new_template_form:
+          output:
+            label: "Output template"
+            description: "Optional Markdown for the post. Insert an answer with its field ID, for example %{example}; Liquid tags and the join and default filters are supported. Leave blank to use the default headings and answers."
           submit: "Save"
           cancel: "Cancel"
           name:
@@ -10662,6 +10797,7 @@ en:
           add_document_types: "Documents"
           add_types_title: "Allow extensions %{types}"
           add_types_toast: "%{types} file types added"
+          already_allowed: "Already allowed: %{types}"
         mandatory_group: "Group is mandatory"
         requires_confirmation_messages:
           default:
