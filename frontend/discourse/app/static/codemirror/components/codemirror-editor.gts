@@ -27,11 +27,9 @@ import {
 } from "@codemirror/language";
 import {
   type Diagnostic,
-  diagnosticCount,
   forceLinting,
   linter,
   lintGutter,
-  setDiagnosticsEffect,
 } from "@codemirror/lint";
 import {
   closeSearchPanel,
@@ -565,12 +563,7 @@ export default class CodemirrorEditor extends Component<CodemirrorEditorSignatur
   }
 
   #replaceLanguage(view: EditorView, extension: Extension) {
-    const hadDiagnostics = diagnosticCount(view.state) > 0;
     view.dispatch({ effects: this.#language.reconfigure(extension) });
-    // The gutter keeps its markers when the last lint source is removed.
-    if (hadDiagnostics && !diagnosticCount(view.state)) {
-      view.dispatch({ effects: setDiagnosticsEffect.of([]) });
-    }
     forceLinting(view);
   }
 

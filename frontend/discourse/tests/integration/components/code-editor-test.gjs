@@ -854,6 +854,55 @@ module("Integration | Component | code-editor", function (hooks) {
     assert.dom(".cm-lintRange-warning").hasText("bad");
   });
 
+  test("clears JSON diagnostics when only lint configuration remains", async function (assert) {
+    const language = tracked("json");
+    const extensions = () => linter(null, { delay: 50 });
+    await render(
+      <template>
+        <CodeEditor
+          @extensions={{extensions}}
+          @language={{language.value}}
+          @value="nope"
+        />
+      </template>
+    );
+    await waitFor(".cm-lintRange-error");
+    language.value = "text";
+    await settled();
+    assert.dom(".cm-lintRange-error").doesNotExist();
+    assert.dom(".cm-lint-marker").doesNotExist();
+  });
+
+  test("ignores late lint results from the previous language", async function (assert) {
+    const language = tracked("json");
+    const pending = Promise.withResolvers();
+    const extensions = () =>
+      linter(({ state }) => {
+        if (state.facet(activeLanguage)?.name === "json") {
+          return pending.promise;
+        }
+        return [
+          { from: 0, to: 4, severity: "warning", message: "Still active" },
+        ];
+      });
+    await render(
+      <template>
+        <CodeEditor
+          @extensions={{extensions}}
+          @language={{language.value}}
+          @value="nope"
+        />
+      </template>
+    );
+    await waitFor(".cm-lintRange-error");
+    language.value = "text";
+    await waitFor(".cm-lintRange-warning");
+    pending.resolve([]);
+    await settled();
+    assert.dom(".cm-lintRange-error").doesNotExist();
+    assert.dom(".cm-lintRange-warning").hasText("nope");
+  });
+
   test("keeps extension diagnostics when switching languages", async function (assert) {
     const language = tracked("javascript");
     const extensions = () =>
